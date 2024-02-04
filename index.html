@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MQTT Webpage</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.js" type="text/javascript"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+</head>
+<body>
+    <h1>MQTT Webpage</h1>
+    <div id="messages"></div>
+    <input type="text" id="messageInput" placeholder="Type your message">
+    <button onclick="sendMessage()">Send</button>
+    <canvas id="myChart" width="400" height="200"></canvas>
+    <script>
+        
+        var broker = 'broker.hivemq.com';
+        var port = 8000;
+        var topic_publish = 'People_Counter/In';
+        var topic_subscribe = 'People_Counter/Out';
+        const xitem = [];
+        const yitem = [];
+        const currentDateTime = '';
+       // Create a client instance
+        client = new Paho.MQTT.Client(broker, Number(port), `mqttjs_${Math.random().toString(16).substr(2, 8)}`);
+
+        // set callback handlers
+        client.onConnectionLost = onConnectionLost;
+        client.onMessageArrived = onMessageArrived;
+
+        // connect the client
+        client.connect({onSuccess:onConnect});
+
+
+        // called when the client connects
+        function onConnect() {
+        // Once a connection has been made, make a subscription and send a message.
+         // Once a connection has been made, make a subscription and send a message.
+            console.log("onConnect");
+            client.subscribe(topic_subscribe);
+            message = new Paho.MQTT.Message("");
+            message.destinationName = topic_subscribe;
+            client.send(message); 
+        }
+
+        // called when the client loses its connection
+        function onConnectionLost(responseObject) {
+        if (responseObject.errorCode !== 0) {
+            console.log("onConnectionLost:"+responseObject.errorMessage);
+        }
+        }
+
+        // called when a message arrives
+        function onMessageArrived(message) {
+            var messagesDiv = document.getElementById('messages');
+            console.log(message.payloadString);
+            yitem.push (message.payloadString);
+            const currentDateTime = getCurrentDateTime();
+            console.log(currentDateTime);
+            xitem.push (currentDateTime);
+            //console.log(yitem);
+            updateChartData();
+        }
+        function sendMessage() {
+            var messageInput = document.getElementById('messageInput');
+            var message = messageInput.value;
+
+            // Check if the client is connected before sending a message
+            if (client.isConnected()) {
+                var messageObject = new Paho.MQTT.Message(message);
+                messageObject.destinationName = topic_publish;
+                client.send(messageObject);
+
+                messageInput.value = '';
+            } else {
+                console.log('Client is not connected. Cannot send message.');
+            }
+        }
+        function getCurrentDateTime() {
+            const currentDate = new Date();
+            const options = {
+                year: 'numeric',
+                month: 'numeric',
+                day: 'numeric',
+                hour: 'numeric',
+                minute: 'numeric',
+                second: 'numeric',
+                hour12: false,
+            };
+            return currentDate.toLocaleString('en-US', options);
+        }
+        function updateDateTime() {
+            const currentDateTime = getCurrentDateTime();
+            console.log(currentDateTime);
+        }
+
+        // Update the date and time initially
+        updateDateTime();
+
+        // Refresh every day (24 hours)
+        setInterval(updateDateTime, 24 * 60 * 60 * 1000);
+        
+      // Initialize empty data
+        const initialData = {
+            labels: [],
+            datasets: [{
+                fill: false,
+                lineTension: 0,
+                backgroundColor: "rgba(0,0,255,0.4)",
+                borderColor: "rgba(0,0,255,1.0)",
+                data: []
+            }]
+        };
+
+        // Create initial chart
+        const ctx = document.getElementById('myChart').getContext('2d');
+        const myChart = new Chart(ctx, {
+            type: 'line',
+            data: initialData,
+            options: {
+                scales: {
+                    x: { type: 'linear', position: 'bottom' },
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+    
+
+        // Function to update chart data
+        function updateChartData() {
+            const currentData = myChart.data.datasets[0].data;
+            const newData = yitem;
+
+            // Shift the existing data
+            currentData.shift();
+            // Add new data
+            currentData.push(...newData);
+
+            // Update labels (you might want to adjust this based on your use case)
+            myChart.data.labels = Array.from({ length: currentData.length }, (_, i) => i);
+
+            // Update the chart
+            myChart.update();
+        }
+        // Update chart every second
+        //setInterval(updateChartData, 1000);
+    </script>
+</body>
+</html>
