@@ -4,6 +4,7 @@ Using AI (SARIMA) to predict the amount of people that will enter my room on a g
 [people_predictor.webm](https://github.com/JordanJong/number_people_predictor/assets/127584672/4b0efa13-d515-4ce9-ab49-ea089b11884c)
 # Data Collection
 Using Arduino and Ultrasonic Sensor to count the amount of people entering and exiting the room.
+![IMG_5188](https://github.com/JordanJong/number_people_predictor/assets/127584672/00c20bc6-0e46-48bd-b31a-921eced0f95a)
 # SARIMA
 Since the data collected shown a spike in the weekends, so we can use a seasonal AI model
 ![Data_People](https://github.com/JordanJong/number_people_predictor/assets/127584672/71d162d6-4660-426a-ae75-0ac08d30925e)
