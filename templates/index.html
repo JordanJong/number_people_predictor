@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+    <html>
+        <head>
+            <style>
+                body{
+                    background-color: #6A2C70;
+                }
+                h1{
+                    text-align: center;      
+                    color: #F9ED69;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-weight: bolder;
+                }
+                .container{
+                    position: absolute;
+                    left: 15%;
+                    width: 1050px; /* Adjust width as needed */
+                    height: 600px;
+                    margin: 0 auto; /* Center the container */
+                    border: none;
+                    background-color: #B83B5E;
+                    border-radius: 15px;
+                }
+                .input{
+                    position: relative;
+                    margin-left: 160px;
+                    margin-top: 90px;
+                    font-size: larger;
+                    font-weight: bold;
+                    text-align: center;
+                    font-family: Arial, Helvetica, sans-serif;
+                    background-color: #F08A5D; /* Content background color */
+                    padding: 20px; /* Content padding */
+                    border: none; /* Content border */
+                    height:350px;
+                    width: 700px;
+                    border-radius: 15px;
+                    color: #F9ED69;
+                }
+                .resultSection{
+                    padding-top: 150px;
+                    text-align: center;
+                    font-size: larger ;
+                }
+            </style>
+        </head>
+        <body>
+             <h1>How many people will come into my room?</h1>
+                <div class = 'container'>
+                    <div class = 'input'>
+                        Enter a date to forecast:
+                        <input type="date" id="input" name="input">
+                        <div id = 'resultSection' class = "resultSection">
+                            
+                        </div>  
+                    </div>
+                    
+            </div>
+            <script>
+                function sendDateToFlask(date) {
+                    var xhr = new XMLHttpRequest();
+                    var url = '../app.py'; // Replace with your Flask server URL and endpoint
+            
+                    xhr.open('POST', url, true);
+                    xhr.setRequestHeader('Content-Type', 'application/json');
+            
+                    xhr.onreadystatechange = function() {
+                        if (xhr.readyState === XMLHttpRequest.DONE) {
+                            if (xhr.status === 200) {
+                                console.log('Date sent successfully to Flask program!');
+                            } else {
+                                console.error('Failed to send date to Flask program. Status code:', xhr.status);
+                            }
+                        }
+                    };
+            
+                    var data = JSON.stringify({date: date});
+                    xhr.send(data);
+                }
+                function predict() {
+                    input = document.getElementById('input');
+                    input = input.value;
+                    console.log(input);
+                    var xhr = new XMLHttpRequest();
+                    xhr.open("POST", "/templates/index.html", true);
+                    xhr.setRequestHeader("Content-Type", "application/json");
+                    xhr.onreadystatechange = function () {
+                        if (xhr.readyState === 4 && xhr.status === 200) {
+                            var result = JSON.parse(xhr.responseText).result
+                                document.getElementById("resultSection").innerHTML = " Predicted Amount of People: " + result
+                        }
+                    };
+                    xhr.send(JSON.stringify({ input: input }));
+                }        
+                document.getElementById("input").addEventListener("change", predict);
+            </script>
+        </body>
+    </html>
